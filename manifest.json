@@ -1,0 +1,20 @@
+{
+  "name": "Chá de Casa Nova Dani & Will",
+  "short_name": "Chá Dani & Will",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4efe9",
+  "theme_color": "#8c6b5f",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chá de Casa Nova - Dani & Will</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    background:#f4efe9;
+    font-family:'Montserrat',sans-serif;
+    color:#4a3f39;
+}
+
+/* ===== LOADING ===== */
+
+#loading{
+    position:fixed;
+    inset:0;
+    background:#f4efe9;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+}
+
+.cuscuzeira{
+    width:160px;
+    animation:flutuar 3.5s ease-in-out forwards;
+}
+
+@keyframes flutuar{
+    0%{transform:translateY(40px);opacity:0;}
+    20%{opacity:1;}
+    50%{transform:translateY(-15px);}
+    75%{transform:translateY(5px);}
+    100%{transform:translateY(0);}
+}
+
+/* ===== HEADER ===== */
+
+header{
+    text-align:center;
+    padding:60px 20px 40px;
+}
+
+header h1{
+    font-family:'Playfair Display',serif;
+    font-size:40px;
+    margin:0;
+    color:#8c6b5f;
+}
+
+header p{
+    font-size:16px;
+    margin-top:10px;
+    letter-spacing:2px;
+    color:#b48a78;
+}
+
+.divisor{
+    width:60px;
+    height:2px;
+    background:#b48a78;
+    margin:20px auto;
+}
+
+/* ===== GRID ===== */
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:25px;
+    padding:30px 40px 70px;
+}
+
+.card{
+    background:#ffffff;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 12px 30px rgba(0,0,0,0.07);
+    opacity:0;
+    transform:translateY(20px);
+    animation:fadeUp 0.6s ease forwards;
+}
+
+@keyframes fadeUp{
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.card img{
+    width:100%;
+    height:220px;
+    object-fit:cover;
+}
+
+.card-content{
+    padding:15px;
+    text-align:center;
+}
+
+.numero{
+    font-size:12px;
+    font-weight:500;
+    color:#b48a78;
+}
+
+.card h3{
+    margin:8px 0 12px;
+    font-size:15px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:#8c6b5f;
+    color:white;
+    font-weight:500;
+    cursor:pointer;
+    transition:0.3s;
+    margin-top:5px;
+}
+
+button:active{
+    transform:scale(0.96);
+}
+
+.indisponivel{
+    background:#d3c7c1 !important;
+    cursor:not-allowed;
+}
+
+.sugestao{
+    background:#b48a78;
+}
+
+/* ===== MODAL ===== */
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.4);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+}
+
+.modal-box{
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    width:340px;
+    max-width:95%;
+    text-align:center;
+}
+
+.modal input{
+    width:100%;
+    padding:10px;
+    margin-bottom:12px;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+
+/* ===== MOBILE 2 COLUNAS ===== */
+
+@media (max-width:768px){
+    .grid{
+        grid-template-columns:repeat(2,1fr);
+        gap:12px;
+        padding:15px;
+    }
+
+    .card img{
+        height:140px;
+    }
+
+    header h1{
+        font-size:26px;
+    }
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    font-size:13px;
+    color:#b48a78;
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+    <img src="img/home.png" class="cuscuzeira">
+</div>
+
+<header>
+    <h1>Chá de Casa Nova</h1>
+    <div class="divisor"></div>
+    <p>Dani & Will</p>
+</header>
+
+<div class="grid" id="lista"></div>
+
+<div class="modal" id="modal">
+    <div class="modal-box">
+        <h3>Reservar Presente</h3>
+        <input type="text" id="nome" placeholder="Seu nome">
+        <input type="text" id="telefone" placeholder="Seu telefone">
+        <button onclick="confirmar()">Confirmar Reserva</button>
+        <button onclick="fechar()" style="margin-top:8px;background:#b48a78;">Cancelar</button>
+    </div>
+</div>
+
+<footer>
+    Com carinho, aguardamos você 💛
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+setTimeout(()=>{
+    document.getElementById("loading").style.display="none";
+},3500);
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB5L2msCZwpuHqpAJ2gyvmgn6tTfAEY68M",
+  authDomain: "cha-dani-will.firebaseapp.com",
+  projectId: "cha-dani-will",
+  storageBucket: "cha-dani-will.firebasestorage.app",
+  messagingSenderId: "1023039378626",
+  appId: "1:1023039378626:web:89cc81cf3649db51aa175b"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const presentes = [
+"Fruteira de vidro","Boleira de vidro","Processador","Jogo de taça de água",
+"Puff p/ sala","Mesinha de centro (off white)","Panela (de indução)","Panela (de indução)",
+"Jogo de cama","Utensílios de cozinha","Tábua de corte","Jarra de suco de vidro",
+"Tapetes p/ banheiro","Jogo de toalha","Puff p/ sala","Jogo de cama",
+"Kit de acessórios p/ banheiro","Jogo de toalha","Jogo americano","Sanduicheira",
+"Aspirador de pó","Aparador Buffet p/ sala","Aparelho de jantar","Jogo de taça de champagne",
+"Ferro de passar","Marmitas de vidro","Jogo de faca","Cafeteira",
+"Jogo de sobremesa","Jogo de cama","Espelho p/ banheiro","Espelho p/ quarto",
+"Jogo de taça de vinho","Tapete G p/ sala","Vale presente de 100,00",
+"Toalha de mesa plástica transparente (redonda)"
+];
+
+const sugestoes = {
+  5: "https://br.shp.ee/cmjL4dL",
+  6: "https://br.shp.ee/D3ZkmFV",
+  15: "https://br.shp.ee/cmjL4dL",
+  22: "https://m.magazineluiza.com.br/aparador-buffet-bar-retro-florenca-com-adega-suporte-pes-palito-cores-disponiveis-lojas-comprou-chegou/p/ajg99dk03g/mo/bamo/?seller_id=lojascc"
+};
+
+let presenteAtual=null;
+let reservados=[];
+
+function montarLista(){
+    const lista=document.getElementById("lista");
+    lista.innerHTML="";
+
+    presentes.forEach((nome,index)=>{
+        const numero=index+1;
+        const reservado=reservados.includes(index.toString());
+        const imagem=`img/${String(numero).padStart(2,'0')}.jpg`;
+
+        let botaoSugestao="";
+        if(sugestoes[numero]){
+            botaoSugestao=`
+            <a href="${sugestoes[numero]}" target="_blank">
+                <button class="sugestao">Ver Link</button>
+            </a>`;
+        }
+
+        lista.innerHTML+=`
+        <div class="card">
+            <img loading="lazy" src="${imagem}" onerror="this.src='img/placeholder.jpg'">
+            <div class="card-content">
+                <div class="numero">#${numero}</div>
+                <h3>${nome}</h3>
+                <button class="${reservado?'indisponivel':''}"
+                ${reservado?'disabled':''}
+                onclick="abrir(${index})">
+                ${reservado?'Indisponível':'Reservar'}
+                </button>
+                ${botaoSugestao}
+            </div>
+        </div>`;
+    });
+}
+
+function carregarReservas(){
+    db.collection("reservas").get().then(snapshot=>{
+        reservados=snapshot.docs.map(d=>d.id);
+        montarLista();
+    });
+}
+
+function abrir(i){
+    presenteAtual=i;
+    document.getElementById("modal").style.display="flex";
+}
+
+function fechar(){
+    document.getElementById("modal").style.display="none";
+}
+
+function confirmar(){
+    const nome=document.getElementById("nome").value.trim();
+    const telefone=document.getElementById("telefone").value.trim();
+    if(!nome||!telefone){alert("Preencha todos os campos");return;}
+    db.collection("reservas").doc(presenteAtual.toString()).set({
+        nome,telefone,
+        presente:presentes[presenteAtual],
+        numero:presenteAtual+1
+    }).then(()=>{
+        fechar();
+        carregarReservas();
+    });
+}
+
+montarLista();
+carregarReservas();
+</script>
+
+</body>
+</html>

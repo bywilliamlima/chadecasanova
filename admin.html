@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Admin - Chá de Casa Nova</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    font-family:'Montserrat',sans-serif;
+    background:#f4efe9;
+    color:#4a3f39;
+    padding:40px;
+}
+
+h1{
+    font-family:'Playfair Display',serif;
+    text-align:center;
+}
+
+.login-box{
+    max-width:400px;
+    margin:30px auto;
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin-bottom:12px;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#8c6b5f;
+    color:white;
+    cursor:pointer;
+    font-weight:500;
+}
+
+button:hover{
+    background:#b48a78;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:30px;
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+th{
+    background:#8c6b5f;
+    color:white;
+    padding:12px;
+}
+
+td{
+    padding:10px;
+    border-bottom:1px solid #eee;
+    text-align:center;
+}
+
+.liberar{
+    background:#b48a78;
+}
+</style>
+</head>
+<body>
+
+<h1>Painel Administrativo</h1>
+
+<div class="login-box" id="loginBox">
+    <select id="usuario">
+        <option value="">Selecione o usuário</option>
+        <option value="Dani">Dani</option>
+        <option value="Will">Will</option>
+    </select>
+
+    <input type="password" id="senha" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+</div>
+
+<div id="painel" style="display:none;">
+    <h2>Relatório de Reservas (Atualização Automática)</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nº</th>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>Presente</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody id="relatorio"></tbody>
+    </table>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { 
+    getFirestore, 
+    collection, 
+    onSnapshot, 
+    deleteDoc, 
+    doc,
+    query,
+    orderBy
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB5L2msCZwpuHqpAJ2gyvmgn6tTfAEY68M",
+  authDomain: "cha-dani-will.firebaseapp.com",
+  projectId: "cha-dani-will",
+  storageBucket: "cha-dani-will.firebasestorage.app",
+  messagingSenderId: "1023039378626",
+  appId: "1:1023039378626:web:89cc81cf3649db51aa175b"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const usuarios = {
+    "Dani": "2103",
+    "Will": "2103"
+};
+
+let unsubscribe = null;
+
+window.login = function(){
+    const user = document.getElementById("usuario").value;
+    const senha = document.getElementById("senha").value;
+
+    if(usuarios[user] && usuarios[user] === senha){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("painel").style.display="block";
+        iniciarListener();
+    }else{
+        alert("Usuário ou senha incorretos");
+    }
+}
+
+function iniciarListener(){
+
+    const tabela=document.getElementById("relatorio");
+
+    const q = query(collection(db,"reservas"), orderBy("numero"));
+
+    unsubscribe = onSnapshot(q, (snapshot)=>{
+
+        tabela.innerHTML="";
+
+        snapshot.forEach(docSnap=>{
+            const d=docSnap.data();
+
+            tabela.innerHTML+=`
+            <tr>
+            <td>${d.numero}</td>
+            <td>${d.nome}</td>
+            <td>${d.telefone}</td>
+            <td>${d.presente}</td>
+            <td>
+                <button class="liberar" onclick="liberar('${docSnap.id}')">
+                Liberar
+                </button>
+            </td>
+            </tr>
+            `;
+        });
+
+    });
+}
+
+window.liberar = async function(id){
+    await deleteDoc(doc(db,"reservas",id));
+}
+</script>
+
+</body>
+</html>

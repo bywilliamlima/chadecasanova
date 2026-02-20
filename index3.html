@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chá de Casa Nova - Dani & Will</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ff4081, #f06292);
+    color: #333;
+}
+
+header {
+    text-align: center;
+    padding: 60px 20px;
+    color: white;
+}
+
+header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+}
+
+header h2 {
+    font-weight: 300;
+    margin-top: 10px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 30px 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    transition: 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card h3 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.status {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.disponivel {
+    color: #2e7d32;
+}
+
+.reservado {
+    color: #c62828;
+}
+
+.buttons {
+    margin-top: auto;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: 0.3s;
+}
+
+.btn-link {
+    background: #1976d2;
+    color: white;
+}
+
+.btn-link:hover {
+    background: #0d47a1;
+}
+
+.btn-reservar {
+    background: #ff4081;
+    color: white;
+}
+
+.btn-reservar:hover {
+    background: #c2185b;
+}
+
+footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: white;
+    font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Chá de Casa Nova</h1>
+    <h2>Dani & Will</h2>
+    <p>Escolha um presente e confirme ❤️</p>
+</header>
+
+<div class="container">
+    <div class="grid" id="listaPresentes"></div>
+</div>
+
+<footer>
+    Por favor, confirme seu item no privado 😉
+</footer>
+
+<script>
+
+const presentes = [
+"Fruteira de vidro",
+"Boleira de vidro",
+"Processador",
+"Jogo de taça de água",
+"Puff p/ sala",
+"Mesinha de centro",
+"Panela (de indução)",
+"Panela (de indução)",
+"Jogo de cama",
+"Utensílios de cozinha",
+"Tábua de corte",
+"Jarra de suco de vidro",
+"Tapetes p/ banheiro",
+"Jogo de toalha",
+"Puff p/ sala",
+"Jogo de cama",
+"Kit de acessórios p/ banheiro",
+"Jogo de toalha",
+"Jogo americano",
+"Sanduicheira",
+"Aspirador de pó",
+"Mop",
+"Aparelho de jantar",
+"Jogo de taça de champagne",
+"Ferro de passar",
+"Marmitas de vidro",
+"Jogo de faca",
+"Cafeteira",
+"Jogo de sobremesa",
+"Jogo de cama",
+"Espelho p/ banheiro",
+"Espelho p/ quarto",
+"Jogo de taça de vinho",
+"Tapete G p/ sala",
+"Vale presente de 100,00",
+"Toalha de mesa plástica transparente (redonda)"
+];
+
+function carregarLista() {
+    const container = document.getElementById("listaPresentes");
+    container.innerHTML = "";
+
+    presentes.forEach((item, index) => {
+        const reservado = localStorage.getItem("presente_" + index);
+
+        const card = document.createElement("div");
+        card.classList.add("card");
+
+        card.innerHTML = `
+            <h3>${index + 1}. ${item}</h3>
+            <div class="status ${reservado ? "reservado" : "disponivel"}">
+                ${reservado ? "🔴 Reservado" : "🟢 Disponível"}
+            </div>
+            <div class="buttons">
+                <a href="https://www.amazon.com.br/s?k=${item.replace(/ /g, "+")}" target="_blank">
+                    <button class="btn-link">Ver Sugestão</button>
+                </a>
+                <button class="btn-reservar" onclick="reservar(${index})">
+                    ${reservado ? "Liberar Presente" : "Reservar Presente"}
+                </button>
+            </div>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+function reservar(index) {
+    const chave = "presente_" + index;
+    const reservado = localStorage.getItem(chave);
+
+    if (reservado) {
+        localStorage.removeItem(chave);
+    } else {
+        localStorage.setItem(chave, true);
+    }
+
+    carregarLista();
+}
+
+carregarLista();
+
+</script>
+
+</body>
+</html>
